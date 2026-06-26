@@ -2,14 +2,26 @@ import tkinter as tk
 from tkinter import font as tkfont
 import threading
 import queue as _queue
+import random
 import puzzle as _pz
 
 CORES = {
-    "peca": "#4A90D9",
     "peca_texto": "#FFFFFF",
     "vazio": "#D0D0D0",
     "borda": "#2C3E50",
     "vencedor": "#F0C040",
+}
+
+# Cor individual para cada peça 1–8
+CORES_PECAS = {
+    1: "#E74C3C",  # vermelho
+    2: "#E67E22",  # laranja
+    3: "#F1C40F",  # amarelo
+    4: "#2ECC71",  # verde
+    5: "#1ABC9C",  # turquesa
+    6: "#3498DB",  # azul
+    7: "#9B59B6",  # roxo
+    8: "#E91E8C",  # rosa
 }
 
 ALGORITMOS = [
@@ -64,7 +76,7 @@ class TabuleiroCancas(tk.Canvas):
             y0 = linha * tc + 4
             x1 = x0 + tc - 4
             y1 = y0 + tc - 4
-            cor = CORES["vazio"] if peca == 0 else CORES["peca"]
+            cor = CORES["vazio"] if peca == 0 else CORES_PECAS[peca]
             self.create_rectangle(x0, y0, x1, y1, fill=cor,
                                   outline=CORES["borda"], width=2)
             if peca != 0:
@@ -183,6 +195,13 @@ class PainelControle(tk.Frame):
             command=on_iniciar)
         self._btn_iniciar.pack(pady=(20, 8))
 
+        self._btn_aleatorizar = tk.Button(
+            self, text="🎲  ALEATORIZAR", font=fonte_btn,
+            bg="#8E44AD", fg="#FFFFFF", activebackground="#6C3483",
+            relief="flat", cursor="hand2", padx=16, pady=8,
+            command=self._aleatorizar)
+        self._btn_aleatorizar.pack(pady=4)
+
         self._btn_resetar = tk.Button(
             self, text="↺  RESETAR", font=fonte_btn,
             bg="#2C3E50", fg="#A0B0C0", activebackground="#34495E",
@@ -195,6 +214,15 @@ class PainelControle(tk.Frame):
             self, textvariable=self._status_var, fg="#A0B0C0",
             bg="#1E2A38", font=fonte_label, wraplength=180, justify="center")
         self._status_label.pack(pady=(20, 4))
+
+    def _aleatorizar(self):
+        pecas = list(range(9))
+        while True:
+            random.shuffle(pecas)
+            if _pz.tem_solucao(tuple(pecas)):
+                break
+        self._entrada.delete(0, tk.END)
+        self._entrada.insert(0, " ".join(map(str, pecas)))
 
     def get_estado(self) -> tuple:
         texto = self._entrada.get().strip()
