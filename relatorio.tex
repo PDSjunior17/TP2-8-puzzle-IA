@@ -40,8 +40,6 @@
 \begin{document}
 
 \maketitle
-\tableofcontents
-\newpage
 
 % ============================================================
 \section{Introdução}
@@ -246,6 +244,12 @@ Gulosa (Greedy)            & 0,165 & 3  & 2 \\
 \caption{Resultados para a instância média.}
 \end{table}
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{grafico_tempo.png}
+\caption{Tempo de execução (ms) por algoritmo nas três instâncias (DFS excluído na instância difícil por distorcer a escala --- 578 ms).}
+\end{figure}
+
 \subsection{Instância Difícil --- $(0, 1, 3, 4, 2, 5, 7, 8, 6)$}
 
 \begin{table}[H]
@@ -265,6 +269,34 @@ Gulosa (Greedy)            & 0,282  & 5     & 4     \\
 \end{tabular}
 \caption{Resultados para a instância difícil.}
 \end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{grafico_nos.png}
+\caption{Nós visitados por algoritmo na instância difícil (escala logarítmica). O DFS visita mais de 24.000 nós enquanto o A* visita apenas 5.}
+\end{figure}
+
+% ============================================================
+\section{Interface Gráfica}
+% ============================================================
+
+O programa conta com uma interface gráfica desenvolvida em Python com a biblioteca \texttt{tkinter}, intitulada \textbf{Duelo de Algoritmos}. A interface permite executar dois algoritmos simultaneamente sobre o mesmo estado inicial e comparar seu desempenho visualmente em tempo real.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{interface.png}
+\caption{Interface gráfica --- Duelo de Algoritmos. Os dois tabuleiros são animados passo a passo após a execução dos algoritmos. O vencedor (melhor solução) recebe destaque em dourado; o mais eficiente (menor tempo) recebe o selo de eficiência.}
+\end{figure}
+
+A interface oferece as seguintes funcionalidades:
+\begin{itemize}
+    \item Seleção independente de algoritmo para cada lado (7 opções disponíveis);
+    \item Campo de entrada para estado inicial personalizado, com validação de entrada e detecção de configurações sem solução;
+    \item Botão de aleatorização que gera estados aleatórios garantidamente solucionáveis;
+    \item Animação passo a passo sincronizada dos dois tabuleiros;
+    \item Exibição de métricas ao final: nós visitados, profundidade e tempo de execução;
+    \item Critério de vencedor: melhor solução (menor profundidade), com tempo como desempate.
+\end{itemize}
 
 % ============================================================
 \section{Análise Comparativa}
