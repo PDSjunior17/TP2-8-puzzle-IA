@@ -1,0 +1,331 @@
+\documentclass[12pt, a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{parskip}
+\usepackage{array}
+\usepackage{float}
+
+\geometry{top=2.5cm, bottom=2.5cm, left=3cm, right=2.5cm}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue
+}
+
+\titleformat{\section}{\large\bfseries}{}{0em}{}[\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries}{}{0em}{}
+
+\title{
+    \textbf{Atividade Prática \#2}\\
+    \large Algoritmos de Busca no Jogo 8-Puzzle\\[0.5em]
+    \normalsize Inteligência Artificial --- Ciência da Computação\\
+    PUC Minas --- Campus Lourdes
+}
+\author{Felipe Castelo Branco de Mello}
+\date{26 de junho de 2026}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{Introdução}
+% ============================================================
+
+O \textbf{8-puzzle} é um problema clássico de busca em Inteligência Artificial. Consiste em um tabuleiro 3$\times$3 com oito peças numeradas de 1 a 8 e um espaço vazio. A partir de uma configuração inicial qualquer, o objetivo é atingir o \textbf{estado objetivo} --- peças organizadas de 1 a 8, com o espaço vazio no canto inferior direito --- movendo a cada passo apenas a peça adjacente ao espaço vazio (acima, abaixo, à esquerda ou à direita).
+
+Como problema de busca em espaço de estados, o 8-puzzle possui $9! = 362.880$ configurações possíveis, das quais exatamente metade (181.440) são alcançáveis a partir de qualquer estado inicial. A resolubilidade de uma configuração é determinada pela paridade do número de inversões: se o número de inversões for par, o estado tem solução; caso contrário, não tem. O programa implementado detecta e informa este caso antes de iniciar qualquer busca.
+
+A importância deste problema no estudo de IA reside na sua capacidade de ilustrar, em escala manejável, as diferenças fundamentais entre algoritmos de busca: completude, otimalidade, complexidade de tempo e de espaço.
+
+% ============================================================
+\section{Modelagem}
+% ============================================================
+
+A formulação do 8-puzzle como problema de busca segue a estrutura padrão de um agente baseado em objetivos:
+
+\subsection{Representação do Estado}
+
+Um estado é representado por uma tupla de 9 inteiros, onde cada posição $i \in \{0, \ldots, 8\}$ corresponde à célula do tabuleiro (linha $\lfloor i/3 \rfloor$, coluna $i \bmod 3$). O valor $0$ representa o espaço vazio.
+
+\[
+s = (s_0,\, s_1,\, s_2,\, s_3,\, s_4,\, s_5,\, s_6,\, s_7,\, s_8), \quad s_i \in \{0,1,\ldots,8\}
+\]
+
+\subsection{Estado Inicial}
+
+Qualquer permutação dos valores $\{0, 1, \ldots, 8\}$ com número par de inversões. Nas instâncias de teste utilizadas:
+
+\begin{itemize}
+    \item \textbf{Fácil:} $(1, 2, 3, 4, 5, 6, 0, 7, 8)$
+    \item \textbf{Médio:} $(1, 2, 3, 4, 0, 5, 7, 8, 6)$
+    \item \textbf{Difícil:} $(0, 1, 3, 4, 2, 5, 7, 8, 6)$
+\end{itemize}
+
+\subsection{Conjunto de Ações}
+
+As ações correspondem ao movimento do espaço vazio nas quatro direções cardinais, condicionadas à validade da posição resultante:
+\[
+\mathcal{A} = \{\text{CIMA},\ \text{BAIXO},\ \text{ESQUERDA},\ \text{DIREITA}\}
+\]
+
+\subsection{Modelo de Transição}
+
+Dada uma ação $a \in \mathcal{A}$ e o índice $z$ do espaço vazio no estado $s$, o novo estado $s'$ é obtido trocando $s_z$ com a peça adjacente na direção de $a$, desde que a posição resultante esteja dentro dos limites do tabuleiro.
+
+\subsection{Teste de Objetivo}
+
+\[
+s^* = (1, 2, 3, 4, 5, 6, 7, 8, 0)
+\]
+
+O teste verifica se o estado atual é idêntico a $s^*$.
+
+\subsection{Custo de Caminho}
+
+Cada ação tem custo unitário 1. O custo total de um caminho é igual ao número de movimentos realizados (profundidade da solução).
+
+% ============================================================
+\section{Descrição dos Algoritmos}
+% ============================================================
+
+Foram implementados sete algoritmos ao total: A* com três heurísticas distintas, BFS, DFS, Busca de Custo Uniforme e Busca Gulosa.
+
+\subsection{A* (\textit{A-Star})}
+
+O A* combina o custo do caminho percorrido $g(n)$ com uma estimativa heurística $h(n)$ do custo restante até o objetivo, avaliando cada nó pela função:
+\[
+f(n) = g(n) + h(n)
+\]
+
+O algoritmo mantém uma fila de prioridade (min-heap) ordenada por $f$ e expande sempre o nó de menor valor. Quando a heurística é \textbf{admissível} (nunca superestima o custo real) e \textbf{consistente} (satisfaz a desigualdade triangular), o A* é completo e ótimo.
+
+\begin{itemize}
+    \item \textbf{Completude:} Sim (para espaços finitos com heurística admissível).
+    \item \textbf{Otimalidade:} Sim, desde que $h$ seja admissível.
+    \item \textbf{Complexidade de tempo:} $O(b^d)$ no pior caso, mas significativamente reduzida por boas heurísticas.
+    \item \textbf{Complexidade de espaço:} $O(b^d)$ --- mantém todos os nós na memória.
+\end{itemize}
+
+\subsection{BFS --- Busca em Largura (\textit{Breadth-First Search})}
+
+Expande os nós camada por camada, garantindo que o primeiro caminho encontrado até o objetivo seja o de menor profundidade. Utiliza uma fila FIFO e um conjunto de estados explorados para evitar revisitar estados.
+
+\begin{itemize}
+    \item \textbf{Completude:} Sim.
+    \item \textbf{Otimalidade:} Sim (para custos uniformes; encontra sempre o caminho de menor número de passos).
+    \item \textbf{Complexidade de tempo:} $O(b^d)$, onde $b$ é o fator de ramificação e $d$ a profundidade da solução.
+    \item \textbf{Complexidade de espaço:} $O(b^d)$ --- armazena toda a fronteira.
+\end{itemize}
+
+\subsection{DFS --- Busca em Profundidade (\textit{Depth-First Search})}
+
+Expande sempre o nó mais profundo disponível, utilizando uma pilha LIFO. Não garante encontrar o caminho mais curto e pode percorrer caminhos muito longos antes de encontrar a solução.
+
+\begin{itemize}
+    \item \textbf{Completude:} Sim (com verificação de estados explorados para evitar ciclos).
+    \item \textbf{Otimalidade:} Não --- pode retornar soluções muito longas.
+    \item \textbf{Complexidade de tempo:} $O(b^m)$, onde $m$ é a profundidade máxima do espaço de busca.
+    \item \textbf{Complexidade de espaço:} $O(bm)$ --- vantagem em relação ao BFS.
+\end{itemize}
+
+\subsection{UCS --- Busca de Custo Uniforme (\textit{Uniform-Cost Search})}
+
+Generalização do BFS para grafos com custos não uniformes. Expande sempre o nó de menor custo acumulado $g(n)$, utilizando uma fila de prioridade. No 8-puzzle, onde todos os custos são 1, o comportamento é equivalente ao BFS.
+
+\begin{itemize}
+    \item \textbf{Completude:} Sim.
+    \item \textbf{Otimalidade:} Sim (encontra o caminho de menor custo total).
+    \item \textbf{Complexidade de tempo:} $O(b^{1+\lfloor C^*/\epsilon \rfloor})$, onde $C^*$ é o custo da solução ótima e $\epsilon$ o menor custo de ação.
+    \item \textbf{Complexidade de espaço:} $O(b^{1+\lfloor C^*/\epsilon \rfloor})$.
+\end{itemize}
+
+\subsection{Busca Gulosa (\textit{Greedy Best-First Search})}
+
+Expande o nó com menor valor de $h(n)$, ignorando completamente o custo do caminho percorrido. É mais rápida que o A* em muitos casos práticos, mas não garante otimalidade.
+
+\begin{itemize}
+    \item \textbf{Completude:} Sim (com controle de estados visitados).
+    \item \textbf{Otimalidade:} Não --- pode encontrar soluções subótimas.
+    \item \textbf{Complexidade de tempo:} $O(b^m)$ no pior caso; na prática, muito menor com boa heurística.
+    \item \textbf{Complexidade de espaço:} $O(b^m)$.
+\end{itemize}
+
+% ============================================================
+\section{Heurísticas do A*}
+% ============================================================
+
+\subsection{H1 --- Peças Fora do Lugar}
+
+Conta o número de peças que não estão na posição correta (exceto o espaço vazio):
+\[
+h_1(s) = \sum_{i=0}^{8} \mathbf{1}[s_i \neq 0 \;\wedge\; s_i \neq s^*_i]
+\]
+
+\textbf{Admissibilidade:} Cada peça fora do lugar precisa de pelo menos um movimento para ser posicionada corretamente, portanto $h_1$ nunca superestima o custo real. É admissível.
+
+\subsection{H2 --- Distância de Manhattan}
+
+Soma das distâncias de Manhattan de cada peça até sua posição objetivo:
+\[
+h_2(s) = \sum_{i=0}^{8} \big(|r_i - r^*_i| + |c_i - c^*_i|\big), \quad s_i \neq 0
+\]
+onde $(r_i, c_i)$ é a posição atual da peça $s_i$ e $(r^*_i, c^*_i)$ é sua posição objetivo.
+
+\textbf{Admissibilidade:} Cada peça precisa de pelo menos tantos movimentos quanto sua distância de Manhattan até o objetivo (os movimentos de outras peças não podem ``carregar'' uma peça diretamente). Portanto $h_2$ é admissível.
+
+\textbf{Dominância:} $h_2(s) \geq h_1(s)$ para todo $s$, pois cada peça fora do lugar contribui com pelo menos 1 para $h_1$ e com sua distância de Manhattan (também $\geq 1$) para $h_2$. Logo $h_2$ domina $h_1$.
+
+\subsection{H3 --- Distância Euclidiana}
+
+Soma das distâncias euclidianas de cada peça até sua posição objetivo:
+\[
+h_3(s) = \sum_{i=0}^{8} \sqrt{(r_i - r^*_i)^2 + (c_i - c^*_i)^2}, \quad s_i \neq 0
+\]
+
+\textbf{Admissibilidade:} A distância euclidiana entre dois pontos é sempre menor ou igual à distância de Manhattan ($d_E \leq d_M$). Como $h_2$ é admissível e $h_3(s) \leq h_2(s)$, $h_3$ também é admissível. Porém, por ser uma estimativa menos precisa que $h_2$, tende a expandir mais nós.
+
+% ============================================================
+\section{Resultados Experimentais}
+% ============================================================
+
+Os algoritmos foram executados em três instâncias de dificuldade crescente. Os tempos representam a média de uma única execução em Python 3.12 em ambiente local (Linux). O número de nós visitados corresponde ao total de nós expandidos durante a busca.
+
+\subsection{Instância Fácil --- $(1, 2, 3, 4, 5, 6, 0, 7, 8)$}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+\textbf{Algoritmo} & \textbf{Tempo (ms)} & \textbf{Nós Visitados} & \textbf{Profundidade} \\
+\midrule
+A* (H1 --- Peças Fora)     & 0,209 & 3  & 2 \\
+A* (H2 --- Manhattan)      & 0,148 & 3  & 2 \\
+A* (H3 --- Euclidiana)     & 0,162 & 3  & 2 \\
+BFS (Largura)              & 0,176 & 7  & 2 \\
+DFS (Profundidade)         & 0,072 & 3  & 2 \\
+UCS (Custo Uniforme)       & 0,186 & 7  & 2 \\
+Gulosa (Greedy)            & 0,145 & 3  & 2 \\
+\bottomrule
+\end{tabular}
+\caption{Resultados para a instância fácil.}
+\end{table}
+
+\subsection{Instância Média --- $(1, 2, 3, 4, 0, 5, 7, 8, 6)$}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+\textbf{Algoritmo} & \textbf{Tempo (ms)} & \textbf{Nós Visitados} & \textbf{Profundidade} \\
+\midrule
+A* (H1 --- Peças Fora)     & 0,159 & 3  & 2 \\
+A* (H2 --- Manhattan)      & 0,143 & 3  & 2 \\
+A* (H3 --- Euclidiana)     & 0,179 & 3  & 2 \\
+BFS (Largura)              & 0,229 & 13 & 2 \\
+DFS (Profundidade)         & 0,061 & 3  & 2 \\
+UCS (Custo Uniforme)       & 0,329 & 13 & 2 \\
+Gulosa (Greedy)            & 0,165 & 3  & 2 \\
+\bottomrule
+\end{tabular}
+\caption{Resultados para a instância média.}
+\end{table}
+
+\subsection{Instância Difícil --- $(0, 1, 3, 4, 2, 5, 7, 8, 6)$}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+\textbf{Algoritmo} & \textbf{Tempo (ms)} & \textbf{Nós Visitados} & \textbf{Profundidade} \\
+\midrule
+A* (H1 --- Peças Fora)     & 0,211  & 5     & 4     \\
+A* (H2 --- Manhattan)      & 0,201  & 5     & 4     \\
+A* (H3 --- Euclidiana)     & 0,258  & 5     & 4     \\
+BFS (Largura)              & 0,526  & 29    & 4     \\
+DFS (Profundidade)         & 578,18 & 24773 & 24156 \\
+UCS (Custo Uniforme)       & 0,674  & 29    & 4     \\
+Gulosa (Greedy)            & 0,282  & 5     & 4     \\
+\bottomrule
+\end{tabular}
+\caption{Resultados para a instância difícil.}
+\end{table}
+
+% ============================================================
+\section{Análise Comparativa}
+% ============================================================
+
+\subsection{Qual algoritmo foi mais rápido? Qual visitou menos nós?}
+
+Nas instâncias fácil e média, o DFS foi o mais rápido em tempo absoluto (0,072 ms e 0,061 ms respectivamente), seguido pela Busca Gulosa. Ambos visitaram apenas 3 nós --- o mesmo que o A*. Contudo, esse resultado deve ser interpretado com cautela: para estados próximos ao objetivo, o DFS encontra a solução rapidamente por sorte de ordenação, não por eficiência estrutural.
+
+Na instância difícil, o contraste se torna evidente. O DFS levou \textbf{578 ms} e visitou \textbf{24.773 nós}, enquanto o A* (H2) resolveu em \textbf{0,201 ms} com apenas \textbf{5 nós}. BFS e UCS visitaram 29 nós cada --- muito menos que o DFS, mas aproximadamente 6 vezes mais que o A*.
+
+Os resultados foram consistentes: quanto maior a dificuldade do puzzle, maior a vantagem do A* sobre os algoritmos não informados.
+
+\subsection{Como as heurísticas impactaram o desempenho do A*?}
+
+Nas três instâncias, todas as variantes do A* visitaram o mesmo número de nós (3, 3 e 5 respectivamente), indicando que para os puzzles testados as três heurísticas guiaram igualmente bem a busca. A diferença aparece apenas no tempo de execução, pois o cálculo de $h_3$ (raiz quadrada) é mais custoso que $h_1$ e $h_2$:
+
+\begin{itemize}
+    \item \textbf{H2 (Manhattan)} foi consistentemente a mais rápida em tempo de execução nas três instâncias.
+    \item \textbf{H3 (Euclidiana)} foi a mais lenta, pelo custo computacional da raiz quadrada.
+    \item \textbf{H1 (Peças Fora)} teve desempenho intermediário.
+\end{itemize}
+
+Teoricamente, $h_2$ domina $h_1$ (produz estimativas maiores e mais precisas), o que levaria $h_2$ a expandir menos ou iguais nós. Na prática, para os puzzles testados, as diferenças de nós foram nulas, mas espera-se que $h_2$ apresente vantagem crescente em instâncias mais profundas.
+
+\subsection{Houve diferença nos caminhos encontrados?}
+
+Sim, de forma expressiva no caso do DFS na instância difícil. Enquanto A*, BFS, UCS e Gulosa encontraram a solução ótima com \textbf{4 movimentos}, o DFS retornou um caminho de \textbf{24.156 movimentos} --- mais de 6.000 vezes maior. Isso ocorre porque o DFS explora um ramo até o fundo antes de retroceder, podendo percorrer um caminho extremamente longo antes de encontrar o objetivo.
+
+Para as instâncias fácil e média, todos os algoritmos encontraram caminhos de profundidade 2, pois a solução ótima era superficial e o DFS a encontrou sem grande desvio.
+
+\subsection{Em quais situações cada algoritmo é recomendado?}
+
+\begin{itemize}
+    \item \textbf{A* com H2 (Manhattan):} Recomendado como solução geral. Encontra a solução ótima com o mínimo de nós expandidos quando a heurística é boa. Melhor escolha para puzzles de qualquer dificuldade.
+
+    \item \textbf{BFS:} Recomendado quando não há heurística disponível e a solução ótima é necessária. Adequado para instâncias com profundidade pequena.
+
+    \item \textbf{DFS:} Recomendado apenas quando o espaço de memória é muito limitado e a qualidade da solução não é critério. Não adequado para o 8-puzzle em instâncias difíceis.
+
+    \item \textbf{UCS:} Recomendado quando os custos das ações são variáveis. No 8-puzzle com custo uniforme, comporta-se como BFS com overhead de fila de prioridade.
+
+    \item \textbf{Gulosa:} Recomendado quando a velocidade é mais importante que a otimalidade. Pode encontrar soluções boas rapidamente, mas sem garantia de que são ótimas.
+\end{itemize}
+
+% ============================================================
+\section{Diário de Decisões}
+% ============================================================
+
+\subsection{Maior dificuldade técnica}
+
+A maior dificuldade foi garantir que o DFS não entrasse em loop infinito em configurações onde o espaço de busca é muito profundo. A solução foi manter um conjunto de estados \emph{explorados} e verificar cada estado sucessor antes de adicioná-lo à pilha. Sem esse controle, o DFS pode revisitar estados indefinidamente no 8-puzzle, que é um grafo --- não uma árvore.
+
+\subsection{O que foi tentado e não funcionou}
+
+Inicialmente, tentou-se implementar a detecção de solubilidade verificando se o estado inicial era alcançável a partir do objetivo por BFS, o que funcionou corretamente mas era computacionalmente desnecessário. A abordagem foi substituída pelo critério matemático das inversões (paridade par = tem solução), que é $O(n^2)$ e determinístico.
+
+Também foi tentada uma quarta heurística baseada em conflitos lineares (\textit{linear conflicts}), que é mais precisa que Manhattan. Porém, sua implementação correta exige verificar conflitos em linhas e colunas simultaneamente, e os primeiros testes geraram resultados inconsistentes. A heurística foi descartada em favor das três implementadas, que são mais simples, comprovadamente admissíveis e suficientes para os objetivos do trabalho.
+
+\subsection{O que seria melhorado com mais tempo}
+
+Com mais tempo, seria interessante: (1) testar instâncias de maior profundidade (20--30 movimentos) para evidenciar com mais clareza a superioridade do A* sobre BFS/UCS; (2) implementar a heurística de conflitos lineares como comparativo; (3) adicionar um modo de execução em lote na interface gráfica que rode todos os algoritmos automaticamente e exiba um ranking visual das métricas; (4) medir o consumo de memória além do tempo de execução, para ilustrar as diferenças de complexidade espacial.
+
+\end{document}
