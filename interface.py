@@ -390,20 +390,7 @@ class App(tk.Tk):
             self._controle.set_botoes_ativos(True)
             return
 
-        # 🏆 Melhor Solução — menor profundidade (menor caminho)
-        if p_a < p_b:
-            self._painel_a.marcar_vencedor()
-            status_sol = f"Melhor solução: A ({p_a} vs {p_b} passos)"
-        elif p_b < p_a:
-            self._painel_b.marcar_vencedor()
-            status_sol = f"Melhor solução: B ({p_b} vs {p_a} passos)"
-        else:
-            # empate na profundidade — ambos marcados como vencedores
-            self._painel_a.marcar_vencedor()
-            self._painel_b.marcar_vencedor()
-            status_sol = f"Soluções iguais ({p_a} passos)"
-
-        # ⚡ Mais Eficiente — menor tempo de execução
+        # ⚡ Mais Eficiente — menor tempo de execução (calculado sempre)
         if t_a < t_b:
             self._painel_a.marcar_eficiente()
             status_ef = f"Mais eficiente: A ({t_a*1000:.2f} vs {t_b*1000:.2f} ms)"
@@ -414,6 +401,24 @@ class App(tk.Tk):
             self._painel_a.marcar_eficiente()
             self._painel_b.marcar_eficiente()
             status_ef = "Tempo idêntico!"
+
+        # 🏆 Melhor Solução — menor profundidade; empate → vence o mais eficiente
+        if p_a < p_b:
+            self._painel_a.marcar_vencedor()
+            status_sol = f"Melhor solução: A ({p_a} vs {p_b} passos)"
+        elif p_b < p_a:
+            self._painel_b.marcar_vencedor()
+            status_sol = f"Melhor solução: B ({p_b} vs {p_a} passos)"
+        elif t_a < t_b:
+            self._painel_a.marcar_vencedor()
+            status_sol = f"Soluções iguais ({p_a} passos) — A mais eficiente"
+        elif t_b < t_a:
+            self._painel_b.marcar_vencedor()
+            status_sol = f"Soluções iguais ({p_a} passos) — B mais eficiente"
+        else:
+            self._painel_a.marcar_vencedor()
+            self._painel_b.marcar_vencedor()
+            status_sol = f"Empate total ({p_a} passos, tempo idêntico)"
 
         self._controle.set_status(f"{status_sol}\n{status_ef}", "#27AE60")
         self._controle.set_botoes_ativos(True)
