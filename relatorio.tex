@@ -49,7 +49,7 @@ O \textbf{8-puzzle} é um problema clássico de busca em Inteligência Artificia
 
 Como problema de busca em espaço de estados, o 8-puzzle possui $9! = 362.880$ configurações possíveis, das quais exatamente metade (181.440) são alcançáveis a partir de qualquer estado inicial. A resolubilidade de uma configuração é determinada pela paridade do número de inversões: se o número de inversões for par, o estado tem solução; caso contrário, não tem. O programa implementado detecta e informa este caso antes de iniciar qualquer busca.
 
-A importância deste problema no estudo de IA reside na sua capacidade de ilustrar, em escala manejável, as diferenças fundamentais entre algoritmos de busca: completude, otimalidade, complexidade de tempo e de espaço.
+O problema é pequeno o suficiente para rodar na máquina, mas grande o suficiente para que as diferenças entre algoritmos apareçam nos números: tempo, nós expandidos, qualidade do caminho. É por isso que continua sendo usado para ensinar busca.
 
 % ============================================================
 \section{Modelagem}
@@ -114,10 +114,10 @@ f(n) = g(n) + h(n)
 O algoritmo mantém uma fila de prioridade (min-heap) ordenada por $f$ e expande sempre o nó de menor valor. Quando a heurística é \textbf{admissível} (nunca superestima o custo real) e \textbf{consistente} (satisfaz a desigualdade triangular), o A* é completo e ótimo.
 
 \begin{itemize}
-    \item \textbf{Completude:} Sim (para espaços finitos com heurística admissível).
+    \item \textbf{Completude:} Sim (espaços finitos com heurística admissível).
     \item \textbf{Otimalidade:} Sim, desde que $h$ seja admissível.
-    \item \textbf{Complexidade de tempo:} $O(b^d)$ no pior caso, mas significativamente reduzida por boas heurísticas.
-    \item \textbf{Complexidade de espaço:} $O(b^d)$ --- mantém todos os nós na memória.
+    \item \textbf{Complexidade de tempo:} $O(b^d)$ no pior caso; boas heurísticas reduzem drasticamente o número de nós expandidos na prática.
+    \item \textbf{Complexidade de espaço:} $O(b^d)$. Mantém todos os nós na memória, o que é o maior custo do algoritmo.
 \end{itemize}
 
 \subsection{BFS --- Busca em Largura (\textit{Breadth-First Search})}
@@ -126,9 +126,9 @@ Expande os nós camada por camada, garantindo que o primeiro caminho encontrado 
 
 \begin{itemize}
     \item \textbf{Completude:} Sim.
-    \item \textbf{Otimalidade:} Sim (para custos uniformes; encontra sempre o caminho de menor número de passos).
+    \item \textbf{Otimalidade:} Sim, para custos uniformes. Encontra sempre o caminho de menor número de passos.
     \item \textbf{Complexidade de tempo:} $O(b^d)$, onde $b$ é o fator de ramificação e $d$ a profundidade da solução.
-    \item \textbf{Complexidade de espaço:} $O(b^d)$ --- armazena toda a fronteira.
+    \item \textbf{Complexidade de espaço:} $O(b^d)$. Armazena toda a fronteira na memória, o que limita sua aplicação em puzzles muito profundos.
 \end{itemize}
 
 \subsection{DFS --- Busca em Profundidade (\textit{Depth-First Search})}
@@ -136,10 +136,10 @@ Expande os nós camada por camada, garantindo que o primeiro caminho encontrado 
 Expande sempre o nó mais profundo disponível, utilizando uma pilha LIFO. Não garante encontrar o caminho mais curto e pode percorrer caminhos muito longos antes de encontrar a solução.
 
 \begin{itemize}
-    \item \textbf{Completude:} Sim (com verificação de estados explorados para evitar ciclos).
-    \item \textbf{Otimalidade:} Não --- pode retornar soluções muito longas.
+    \item \textbf{Completude:} Sim, com controle de estados explorados para evitar ciclos.
+    \item \textbf{Otimalidade:} Não. O caminho encontrado pode ser arbitrariamente longo.
     \item \textbf{Complexidade de tempo:} $O(b^m)$, onde $m$ é a profundidade máxima do espaço de busca.
-    \item \textbf{Complexidade de espaço:} $O(bm)$ --- vantagem em relação ao BFS.
+    \item \textbf{Complexidade de espaço:} $O(bm)$, sua principal vantagem sobre BFS.
 \end{itemize}
 
 \subsection{UCS --- Busca de Custo Uniforme (\textit{Uniform-Cost Search})}
@@ -148,9 +148,9 @@ Generalização do BFS para grafos com custos não uniformes. Expande sempre o n
 
 \begin{itemize}
     \item \textbf{Completude:} Sim.
-    \item \textbf{Otimalidade:} Sim (encontra o caminho de menor custo total).
+    \item \textbf{Otimalidade:} Sim. Encontra o caminho de menor custo total.
     \item \textbf{Complexidade de tempo:} $O(b^{1+\lfloor C^*/\epsilon \rfloor})$, onde $C^*$ é o custo da solução ótima e $\epsilon$ o menor custo de ação.
-    \item \textbf{Complexidade de espaço:} $O(b^{1+\lfloor C^*/\epsilon \rfloor})$.
+    \item \textbf{Complexidade de espaço:} Igual ao de tempo. No 8-puzzle com custo uniforme, o comportamento é idêntico ao BFS, com o overhead da fila de prioridade.
 \end{itemize}
 
 \subsection{Busca Gulosa (\textit{Greedy Best-First Search})}
@@ -158,9 +158,9 @@ Generalização do BFS para grafos com custos não uniformes. Expande sempre o n
 Expande o nó com menor valor de $h(n)$, ignorando completamente o custo do caminho percorrido. É mais rápida que o A* em muitos casos práticos, mas não garante otimalidade.
 
 \begin{itemize}
-    \item \textbf{Completude:} Sim (com controle de estados visitados).
-    \item \textbf{Otimalidade:} Não --- pode encontrar soluções subótimas.
-    \item \textbf{Complexidade de tempo:} $O(b^m)$ no pior caso; na prática, muito menor com boa heurística.
+    \item \textbf{Completude:} Sim, com controle de estados visitados.
+    \item \textbf{Otimalidade:} Não. Ignora o custo do caminho percorrido, então pode errar o ótimo.
+    \item \textbf{Complexidade de tempo:} $O(b^m)$ no pior caso; com boa heurística, bem menor na prática.
     \item \textbf{Complexidade de espaço:} $O(b^m)$.
 \end{itemize}
 
@@ -304,11 +304,9 @@ A interface oferece as seguintes funcionalidades:
 
 \subsection{Qual algoritmo foi mais rápido? Qual visitou menos nós?}
 
-Nas instâncias fácil e média, o DFS foi o mais rápido em tempo absoluto (0,072 ms e 0,061 ms respectivamente), seguido pela Busca Gulosa. Ambos visitaram apenas 3 nós --- o mesmo que o A*. Contudo, esse resultado deve ser interpretado com cautela: para estados próximos ao objetivo, o DFS encontra a solução rapidamente por sorte de ordenação, não por eficiência estrutural.
+Nas instâncias fácil e média, o DFS foi o mais rápido (0,072 ms e 0,061 ms), visitando apenas 3 nós, o mesmo que o A*. Isso não reflete eficiência estrutural: a solução era rasa e o DFS a encontrou logo no primeiro ramo explorado, por coincidência de ordenação.
 
-Na instância difícil, o contraste se torna evidente. O DFS levou \textbf{578 ms} e visitou \textbf{24.773 nós}, enquanto o A* (H2) resolveu em \textbf{0,201 ms} com apenas \textbf{5 nós}. BFS e UCS visitaram 29 nós cada --- muito menos que o DFS, mas aproximadamente 6 vezes mais que o A*.
-
-Os resultados foram consistentes: quanto maior a dificuldade do puzzle, maior a vantagem do A* sobre os algoritmos não informados.
+Na instância difícil o quadro muda. O DFS levou \textbf{578 ms} e visitou \textbf{24.773 nós}. O A* (H2) resolveu em \textbf{0,201 ms} com \textbf{5 nós}. BFS e UCS visitaram 29 nós cada, menos que o DFS, mas seis vezes mais que o A*. Quanto mais fundo a solução, maior a vantagem dos algoritmos informados.
 
 \subsection{Como as heurísticas impactaram o desempenho do A*?}
 
@@ -348,16 +346,16 @@ Para as instâncias fácil e média, todos os algoritmos encontraram caminhos de
 
 \subsection{Maior dificuldade técnica}
 
-A maior dificuldade foi garantir que o DFS não entrasse em loop infinito em configurações onde o espaço de busca é muito profundo. A solução foi manter um conjunto de estados \emph{explorados} e verificar cada estado sucessor antes de adicioná-lo à pilha. Sem esse controle, o DFS pode revisitar estados indefinidamente no 8-puzzle, que é um grafo --- não uma árvore.
+O DFS entrava em loop em configurações profundas. O problema não era o algoritmo em si, mas o fato de o 8-puzzle ser um grafo: sem controle de estados visitados, o DFS revisita os mesmos nós indefinidamente. Adicionamos um conjunto de estados \emph{explorados} e checamos cada sucessor antes de empilhar. Simples de implementar, mas demorou para perceber que o bug estava aí.
 
 \subsection{O que foi tentado e não funcionou}
 
-Inicialmente, tentou-se implementar a detecção de solubilidade verificando se o estado inicial era alcançável a partir do objetivo por BFS, o que funcionou corretamente mas era computacionalmente desnecessário. A abordagem foi substituída pelo critério matemático das inversões (paridade par = tem solução), que é $O(n^2)$ e determinístico.
+A detecção de solubilidade começou por BFS a partir do objetivo, o que funcionava mas era desnecessariamente caro. Trocamos pelo critério das inversões, que resolve em $O(n^2)$ e não precisa de busca.
 
-Também foi tentada uma quarta heurística baseada em conflitos lineares (\textit{linear conflicts}), que é mais precisa que Manhattan. Porém, sua implementação correta exige verificar conflitos em linhas e colunas simultaneamente, e os primeiros testes geraram resultados inconsistentes. A heurística foi descartada em favor das três implementadas, que são mais simples, comprovadamente admissíveis e suficientes para os objetivos do trabalho.
+Também tentamos uma quarta heurística baseada em conflitos lineares, mais precisa que Manhattan. A ideia é certa, mas implementar direito exige checar conflitos em linhas e colunas ao mesmo tempo, e os primeiros resultados foram inconsistentes. Descartamos e ficamos com as três heurísticas mais simples, que são admissíveis e suficientes para o escopo do trabalho.
 
 \subsection{O que seria melhorado com mais tempo}
 
-Com mais tempo, seria interessante: (1) testar instâncias de maior profundidade (20--30 movimentos) para evidenciar com mais clareza a superioridade do A* sobre BFS/UCS; (2) implementar a heurística de conflitos lineares como comparativo; (3) adicionar um modo de execução em lote na interface gráfica que rode todos os algoritmos automaticamente e exiba um ranking visual das métricas; (4) medir o consumo de memória além do tempo de execução, para ilustrar as diferenças de complexidade espacial.
+Testar instâncias com 20--30 movimentos tornaria a diferença entre A* e BFS muito mais evidente do que os puzzles de profundidade 4 que usamos. Também implementaríamos a heurística de conflitos lineares e mediríamos consumo de memória além do tempo, para ilustrar as diferenças de complexidade espacial na prática.
 
 \end{document}
