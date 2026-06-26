@@ -133,7 +133,12 @@ class PainelAlgoritmo(tk.Frame):
         self._label_vencedor = tk.Label(self, text="", font=tkfont.Font(
             family="Helvetica", size=16, weight="bold"),
             fg="#F0C040", bg="#1E2A38")
-        self._label_vencedor.pack(pady=6)
+        self._label_vencedor.pack(pady=(6, 2))
+
+        self._label_eficiente = tk.Label(self, text="", font=tkfont.Font(
+            family="Helvetica", size=12),
+            fg="#3498DB", bg="#1E2A38")
+        self._label_eficiente.pack(pady=(0, 6))
 
     def algoritmo_selecionado(self) -> str:
         return self._var_algo.get()
@@ -147,17 +152,22 @@ class PainelAlgoritmo(tk.Frame):
         for var in (self._var_nos, self._var_prof, self._var_tempo):
             var.set("—")
         self._label_vencedor.config(text="")
+        self._label_eficiente.config(text="")
         self.canvas.config(highlightbackground=CORES["borda"],
                            highlightthickness=4)
 
     def marcar_vencedor(self):
         self.canvas.destacar_vencedor()
-        self._label_vencedor.config(text="🏆  VENCEDOR!")
+        self._label_vencedor.config(text="🏆  Melhor Solução!")
+
+    def marcar_eficiente(self):
+        self._label_eficiente.config(text="⚡ Mais Eficiente!")
 
     def resetar_destaque(self):
         self.canvas.config(highlightbackground=CORES["borda"],
                            highlightthickness=4)
         self._label_vencedor.config(text="")
+        self._label_eficiente.config(text="")
 
 
 ESTADO_INICIAL_PADRAO = "1 2 3 4 0 5 7 8 6"
@@ -359,26 +369,53 @@ class App(tk.Tk):
         t_b = self._resultados["B"]["tempo"]
         c_a = self._resultados["A"]["caminho"]
         c_b = self._resultados["B"]["caminho"]
+        p_a = self._resultados["A"]["profundidade"]
+        p_b = self._resultados["B"]["profundidade"]
 
+        # Casos de falha
         if c_a is None and c_b is None:
             self._controle.set_status("Ambos falharam!", "#E74C3C")
-        elif c_a is None:
+            self._controle.set_botoes_ativos(True)
+            return
+        if c_a is None:
             self._painel_b.marcar_vencedor()
-            self._controle.set_status("Algoritmo B venceu!", "#27AE60")
-        elif c_b is None:
+            self._painel_b.marcar_eficiente()
+            self._controle.set_status("B resolveu, A falhou!", "#27AE60")
+            self._controle.set_botoes_ativos(True)
+            return
+        if c_b is None:
             self._painel_a.marcar_vencedor()
-            self._controle.set_status("Algoritmo A venceu!", "#27AE60")
-        elif t_a < t_b:
-            self._painel_a.marcar_vencedor()
-            self._controle.set_status(
-                f"A venceu por {(t_b - t_a)*1000:.2f} ms!", "#27AE60")
-        elif t_b < t_a:
-            self._painel_b.marcar_vencedor()
-            self._controle.set_status(
-                f"B venceu por {(t_a - t_b)*1000:.2f} ms!", "#27AE60")
-        else:
-            self._controle.set_status("Empate perfeito!", "#F39C12")
+            self._painel_a.marcar_eficiente()
+            self._controle.set_status("A resolveu, B falhou!", "#27AE60")
+            self._controle.set_botoes_ativos(True)
+            return
 
+        # 🏆 Melhor Solução — menor profundidade (menor caminho)
+        if p_a < p_b:
+            self._painel_a.marcar_vencedor()
+            status_sol = f"Melhor solução: A ({p_a} vs {p_b} passos)"
+        elif p_b < p_a:
+            self._painel_b.marcar_vencedor()
+            status_sol = f"Melhor solução: B ({p_b} vs {p_a} passos)"
+        else:
+            # empate na profundidade — ambos marcados como vencedores
+            self._painel_a.marcar_vencedor()
+            self._painel_b.marcar_vencedor()
+            status_sol = f"Soluções iguais ({p_a} passos)"
+
+        # ⚡ Mais Eficiente — menor tempo de execução
+        if t_a < t_b:
+            self._painel_a.marcar_eficiente()
+            status_ef = f"Mais eficiente: A ({t_a*1000:.2f} vs {t_b*1000:.2f} ms)"
+        elif t_b < t_a:
+            self._painel_b.marcar_eficiente()
+            status_ef = f"Mais eficiente: B ({t_b*1000:.2f} vs {t_a*1000:.2f} ms)"
+        else:
+            self._painel_a.marcar_eficiente()
+            self._painel_b.marcar_eficiente()
+            status_ef = "Tempo idêntico!"
+
+        self._controle.set_status(f"{status_sol}\n{status_ef}", "#27AE60")
         self._controle.set_botoes_ativos(True)
 
     def _resetar(self):
